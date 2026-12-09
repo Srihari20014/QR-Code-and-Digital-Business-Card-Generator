@@ -1,0 +1,187 @@
+"""Clean iLovePDF-inspired Landing Tool Hub & Public Card Lookup."""
+
+import streamlit as st
+
+from frontend.components.card_preview import render_live_card_preview
+
+TOOLS = [
+    {
+        "title": "Digital Business Card",
+        "desc": "Build responsive, customizable digital cards with live mobile preview and vCard download.",
+        "cat": "Business Cards",
+        "icon": "🪪",
+        "bg": "#DBEAFE",
+        "fg": "#1D4ED8",
+        "page": "Create New Card",
+        "auth_req": True,
+    },
+    {
+        "title": "Dynamic QR Studio",
+        "desc": "Create trackable QR codes whose destination can change anytime without reprinting.",
+        "cat": "QR Studio",
+        "icon": "💠",
+        "bg": "#EDE9FE",
+        "fg": "#6D28D9",
+        "page": "QR Code Studio",
+        "auth_req": True,
+    },
+    {
+        "title": "Static & Custom QR",
+        "desc": "Generate vCard, Wi-Fi, WhatsApp, Email, Location, and branded logo QR codes in PNG/SVG/PDF.",
+        "cat": "QR Studio",
+        "icon": "📱",
+        "bg": "#DCFCE7",
+        "fg": "#15803D",
+        "page": "QR Code Studio",
+        "auth_req": True,
+    },
+    {
+        "title": "Scan Analytics",
+        "desc": "Track raw requests, likely human visits, devices, and peak scan heatmaps in real time.",
+        "cat": "Analytics & Growth",
+        "icon": "📊",
+        "bg": "#FEF3C7",
+        "fg": "#B45309",
+        "page": "Analytics",
+        "auth_req": True,
+    },
+    {
+        "title": "Templates Gallery",
+        "desc": "Start fast with Minimal, Corporate Navy, Creative Violet, and Student Portfolio themes.",
+        "cat": "Business Cards",
+        "icon": "🎨",
+        "bg": "#FCE7F3",
+        "fg": "#BE185D",
+        "page": "Templates",
+        "auth_req": True,
+    },
+    {
+        "title": "Campaign Manager",
+        "desc": "Group QR codes by conference or promotion and compare scan performance side by side.",
+        "cat": "Analytics & Growth",
+        "icon": "🚀",
+        "bg": "#E0E7FF",
+        "fg": "#3730A3",
+        "page": "Campaign Management",
+        "auth_req": True,
+    },
+    {
+        "title": "Lead & Enquiry Inbox",
+        "desc": "Capture visitor enquiries directly from your public card and export contact leads to CSV.",
+        "cat": "Analytics & Growth",
+        "icon": "📥",
+        "bg": "#CCFBF1",
+        "fg": "#0F766E",
+        "page": "Contact Enquiries",
+        "auth_req": True,
+    },
+    {
+        "title": "Public Card Lookup",
+        "desc": "Open any published digital business card by slug, save its .vcf contact, or send an enquiry.",
+        "cat": "Public Access",
+        "icon": "🌐",
+        "bg": "#F3F4F6",
+        "fg": "#111827",
+        "page": "Public Card",
+        "auth_req": False,
+    },
+]
+
+
+def render_landing() -> None:
+    st.markdown(
+        """
+        <div class="hero-center">
+            <h1>Every tool you need for Digital Cards &amp; QR Codes, in one place</h1>
+            <p>
+                Create personalized digital business cards, launch static and dynamic QR codes,
+                capture enquiries, and track real engagement — fast, secure, and mobile-ready.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    filter_cat = st.radio(
+        "Filter Tools",
+        ["All", "Business Cards", "QR Studio", "Analytics & Growth", "Public Access"],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
+
+    filtered = TOOLS if filter_cat == "All" else [t for t in TOOLS if t["cat"] == filter_cat]
+
+    for row_start in range(0, len(filtered), 4):
+        cols = st.columns(4, gap="medium")
+        for idx, tool in enumerate(filtered[row_start : row_start + 4]):
+            with cols[idx]:
+                st.markdown(
+                    f"""
+                    <div class="tool-tile">
+                        <div class="tool-icon" style="background:{tool['bg']};color:{tool['fg']};">{tool['icon']}</div>
+                        <div class="tool-title">{tool['title']}</div>
+                        <div class="tool-desc">{tool['desc']}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                if st.button(f"Open {tool['title']}", key=f"tool_{tool['title']}", use_container_width=True):
+                    if tool["auth_req"] and not st.session_state.get("access_token"):
+                        st.session_state["auth_tab"] = "register"
+                        st.session_state["nav_page"] = "Auth"
+                    else:
+                        st.session_state["nav_page"] = tool["page"]
+                    st.rerun()
+
+    st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
+
+    col_lookup, col_preview = st.columns([1.25, 1], gap="large")
+    with col_lookup:
+        st.markdown('<div class="surface-panel">', unsafe_allow_html=True)
+        st.subheader("Get Started or View a Public Card")
+        st.write(
+            "Sign up for a free studio account to publish digital business cards and track dynamic QR scans, "
+            "or look up any published card instantly below."
+        )
+        b1, b2 = st.columns(2)
+        with b1:
+            if st.button("Sign up Free", type="primary", use_container_width=True):
+                st.session_state["auth_tab"] = "register"
+                st.session_state["nav_page"] = "Auth"
+                st.rerun()
+        with b2:
+            if st.button("Login to Studio", use_container_width=True):
+                st.session_state["auth_tab"] = "login"
+                st.session_state["nav_page"] = "Auth"
+                st.rerun()
+
+        st.divider()
+        slug = st.text_input("Open Published Card by Slug", placeholder="Enter public card slug")
+        if st.button("View Public Card") and slug.strip():
+            st.session_state["public_slug"] = slug.strip()
+            st.session_state["nav_page"] = "Public Card"
+            st.rerun()
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    with col_preview:
+        sample_card = {
+            "full_name": "Alex Morgan",
+            "designation": "Principal Product Architect",
+            "company": "Studio Cobalt Labs",
+            "bio": "Designing scalable cloud tools and seamless mobile experiences. Scan or tap to save my contact.",
+            "background_color": "#FFFFFF",
+            "accent_color": "#2563EB",
+            "text_color": "#111827",
+            "button_color": "#2563EB",
+            "font_family": "Inter",
+            "layout_style": "centered",
+            "mobile_number": "+1 555-0192",
+            "email": "alex@example.com",
+            "website": "https://example.com",
+            "social_links": [
+                {"platform": "LinkedIn", "label": "LinkedIn"},
+                {"platform": "GitHub", "label": "GitHub"},
+                {"platform": "Portfolio", "label": "Portfolio"},
+            ],
+        }
+        render_live_card_preview(sample_card)

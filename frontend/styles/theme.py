@@ -1,0 +1,308 @@
+"""Clean SaaS Cobalt & Violet Studio theme with Top Navigation Bar."""
+
+import streamlit as st
+
+
+def inject_custom_css() -> None:
+    st.markdown(
+        """
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        html, body, [class*="css"], .stApp {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F8FAFC;
+            color: #111827;
+        }
+
+        /* Hide default Streamlit sidebar & header overlay so Top Navbar clicks are never intercepted */
+        #MainMenu {visibility: hidden;}
+        footer {visibility: hidden;}
+        header[data-testid="stHeader"],
+        div[data-testid="stToolbar"],
+        section[data-testid="stSidebar"],
+        div[data-testid="collapsedControl"] {
+            display: none !important;
+        }
+
+        .block-container {
+            padding-top: 1.1rem !important;
+            padding-bottom: 2.5rem !important;
+            max-width: 1280px !important;
+        }
+
+        /* Top Navbar Bar Container */
+        .top-nav-divider {
+            height: 1px;
+            background: #E5E7EB;
+            margin: 8px 0 22px 0;
+        }
+
+        /* Style popover trigger buttons and nav buttons in the top row cleanly */
+        div[data-testid="stHorizontalBlock"]:first-of-type .stButton > button,
+        div[data-testid="stHorizontalBlock"]:first-of-type div[data-testid="stPopover"] button {
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            color: #111827 !important;
+            font-weight: 600 !important;
+            font-size: 13.5px !important;
+            letter-spacing: 0.01em;
+            border-radius: 10px !important;
+            padding: 0.42rem 0.65rem !important;
+            box-shadow: none !important;
+            white-space: nowrap !important;
+        }
+        div[data-testid="stHorizontalBlock"]:first-of-type .stButton > button:hover,
+        div[data-testid="stHorizontalBlock"]:first-of-type div[data-testid="stPopover"] button:hover {
+            background: #EFF6FF !important;
+            color: #2563EB !important;
+        }
+
+        /* Keep primary CTA button (Sign up / Brand / Logout accent) crisp */
+        div[data-testid="stHorizontalBlock"]:first-of-type .stButton > button[kind="primary"] {
+            background: linear-gradient(135deg, #2563EB, #7C3AED) !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 10px !important;
+            padding: 0.45rem 1rem !important;
+        }
+        div[data-testid="stHorizontalBlock"]:first-of-type .stButton > button[kind="primary"]:hover {
+            opacity: 0.94;
+            color: #FFFFFF !important;
+        }
+
+        /* High-contrast user chip in navbar */
+        .nav-user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #111827;
+            white-space: nowrap;
+        }
+        .nav-role-pill {
+            background: #EDE9FE;
+            color: #5B21B6;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Unique Studio Header Banner */
+        .studio-banner {
+            background: linear-gradient(135deg, #111827 0%, #1E293B 55%, #312E81 100%);
+            color: #FFFFFF;
+            padding: 22px 28px;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(17, 24, 39, 0.10);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .studio-banner h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #FFFFFF;
+        }
+        .studio-banner p {
+            margin: 4px 0 0;
+            font-size: 13.5px;
+            color: #CBD5E1;
+        }
+        .studio-pill {
+            background: linear-gradient(135deg, #2563EB, #7C3AED);
+            color: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Landing Hero & Tool Grid (iLovePDF-inspired clean hub) */
+        .hero-center {
+            text-align: center;
+            max-width: 780px;
+            margin: 10px auto 24px auto;
+        }
+        .hero-center h1 {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #111827;
+            margin: 0 0 10px 0;
+            line-height: 1.18;
+        }
+        .hero-center p {
+            font-size: 16px;
+            color: #4B5563;
+            line-height: 1.55;
+            margin: 0;
+        }
+        .tool-tile {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 16px;
+            padding: 18px;
+            min-height: 154px;
+            box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
+            margin-bottom: 10px;
+        }
+        .tool-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .tool-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+        .tool-desc {
+            font-size: 13px;
+            color: #6B7280;
+            line-height: 1.45;
+        }
+
+        /* Clean KPI Metric Cards */
+        .kpi-card {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-top: 3px solid #2563EB;
+            border-radius: 14px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
+        }
+        .kpi-card.violet { border-top-color: #7C3AED; }
+        .kpi-card.navy { border-top-color: #111827; }
+        .kpi-card.emerald { border-top-color: #10B981; }
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6B7280;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .kpi-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #111827;
+            margin-top: 4px;
+            line-height: 1.15;
+        }
+        .kpi-sub {
+            font-size: 12px;
+            color: #6B7280;
+            margin-top: 4px;
+        }
+
+        /* Clean Panel Cards */
+        .surface-panel {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 16px rgba(17, 24, 39, 0.04);
+            margin-bottom: 14px;
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .badge-published, .badge-active { background: #DCFCE7; color: #166534; }
+        .badge-draft, .badge-paused { background: #FEF3C7; color: #92400E; }
+        .badge-inactive, .badge-expired, .badge-suspended { background: #FEE2E2; color: #991B1B; }
+        .badge-blue { background: #DBEAFE; color: #1E40AF; }
+        .badge-purple { background: #EDE9FE; color: #5B21B6; }
+
+        /* Primary buttons */
+        .stButton > button[kind="primary"] {
+            background: linear-gradient(135deg, #2563EB, #7C3AED) !important;
+            border: none !important;
+            color: #FFFFFF !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+        .stButton > button {
+            border-radius: 10px !important;
+            font-weight: 500 !important;
+        }
+
+        /* Phone Mockup Frame for Live Card Preview */
+        .phone-shell {
+            max-width: 340px;
+            margin: 0 auto;
+            border: 10px solid #111827;
+            border-radius: 34px;
+            overflow: hidden;
+            box-shadow: 0 22px 45px rgba(17, 24, 39, 0.16);
+            background: #FFFFFF;
+        }
+        .phone-notch {
+            height: 20px;
+            background: #111827;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .phone-notch-pill {
+            width: 72px;
+            height: 6px;
+            background: #374151;
+            border-radius: 999px;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_banner(title: str, subtitle: str, badge_text: str = "Studio") -> None:
+    st.markdown(
+        f"""
+        <div class="studio-banner">
+            <div>
+                <h1>{title}</h1>
+                <p>{subtitle}</p>
+            </div>
+            <span class="studio-pill">{badge_text}</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_kpi(label: str, value: str, sub: str = "", variant: str = "") -> None:
+    st.markdown(
+        f"""
+        <div class="kpi-card {variant}">
+            <div class="kpi-label">{label}</div>
+            <div class="kpi-value">{value}</div>
+            <div class="kpi-sub">{sub}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
