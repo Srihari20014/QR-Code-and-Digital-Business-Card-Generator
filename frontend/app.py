@@ -209,3 +209,31 @@ ROUTES = {
 }
 
 ROUTES.get(page, render_landing)()
+
+
+
+import streamlit as st
+import requests
+
+BACKEND_URL = "https://myproject-backend.onrender.com"
+
+st.title("My Application")
+
+if st.button("Check Backend Connection"):
+
+    try:
+        response = requests.get(
+            f"{BACKEND_URL}/"
+        )
+
+        if response.status_code == 200:
+            st.success("Backend connected successfully!")
+
+            data = response.json()
+            st.write(data)
+
+        else:
+            st.error("Backend connection failed")
+
+    except requests.exceptions.RequestException as e:
+        st.error(f"Connection error: {e}")

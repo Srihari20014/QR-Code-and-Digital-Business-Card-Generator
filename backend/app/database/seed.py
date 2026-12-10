@@ -98,5 +98,12 @@ def seed_defaults(db: Session) -> None:
             db.flush()
             db.add(UserProfile(user_id=admin.id, job_title="Super Administrator"))
             db.add(Subscription(user_id=admin.id, plan_name="premium", max_cards=999, max_dynamic_qrs=999))
+        else:
+            if admin.role != "super_admin":
+                admin.role = "super_admin"
+            if not admin.is_email_verified:
+                admin.is_email_verified = True
+            if admin.status != "active":
+                admin.status = "active"
 
     db.commit()
