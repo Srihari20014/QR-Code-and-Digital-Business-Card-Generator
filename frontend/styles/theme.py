@@ -100,6 +100,70 @@ def inject_custom_css() -> None:
             color: #FFFFFF !important;
         }
 
+        /* Features Dropdown Drawer (left-aligned items, desktop hover + click, mobile click-only) */
+        .st-key-features_drawer_hover,
+        .st-key-features_drawer_pinned {
+            background: #FFFFFF !important;
+            border: 1px solid #E5E7EB !important;
+            border-radius: 16px !important;
+            padding: 16px 20px !important;
+            box-shadow: 0 18px 42px rgba(17, 24, 39, 0.14) !important;
+            margin-top: 4px !important;
+        }
+        .st-key-features_drawer_hover .stButton > button,
+        .st-key-features_drawer_pinned .stButton > button {
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            box-shadow: none !important;
+            justify-content: flex-start !important;
+            text-align: left !important;
+            padding: 0.42rem 0.65rem !important;
+            color: #111827 !important;
+            font-weight: 500 !important;
+            border-radius: 8px !important;
+        }
+        .st-key-features_drawer_hover .stButton > button > div,
+        .st-key-features_drawer_pinned .stButton > button > div,
+        .st-key-features_drawer_hover .stButton > button p,
+        .st-key-features_drawer_pinned .stButton > button p {
+            width: 100% !important;
+            text-align: left !important;
+            justify-content: flex-start !important;
+        }
+        .st-key-features_drawer_hover .stButton > button:hover,
+        .st-key-features_drawer_pinned .stButton > button:hover {
+            background: #EFF6FF !important;
+            color: #2563EB !important;
+        }
+        .st-key-features_drawer_hover {
+            display: none !important;
+        }
+        @media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+            .st-key-top_nav_shell {
+                position: relative !important;
+                overflow: visible !important;
+                z-index: 999 !important;
+            }
+            .st-key-top_features_btn,
+            .st-key-top_features_btn_in {
+                padding-bottom: 14px !important;
+                margin-bottom: -14px !important;
+            }
+            .st-key-features_drawer_hover {
+                display: none !important;
+                position: absolute !important;
+                top: 46px !important;
+                left: 0 !important;
+                right: 0 !important;
+                z-index: 1000 !important;
+            }
+            .st-key-top_nav_shell:has(.st-key-top_features_btn:hover) .st-key-features_drawer_hover,
+            .st-key-top_nav_shell:has(.st-key-top_features_btn_in:hover) .st-key-features_drawer_hover,
+            .st-key-features_drawer_hover:hover {
+                display: flex !important;
+            }
+        }
+
         /* Keep top navbar compact & horizontal even on mobile screens */
         @media (max-width: 768px) {
             .block-container {
