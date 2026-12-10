@@ -100,15 +100,20 @@ def inject_custom_css() -> None:
             color: #FFFFFF !important;
         }
 
-        /* Features Dropdown Drawer (left-aligned items, desktop hover + click, mobile click-only) */
+        /* Features Dropdown Drawer (compact floating box, left-aligned items) */
         .st-key-features_drawer_hover,
         .st-key-features_drawer_pinned {
             background: #FFFFFF !important;
             border: 1px solid #E5E7EB !important;
-            border-radius: 16px !important;
-            padding: 16px 20px !important;
-            box-shadow: 0 18px 42px rgba(17, 24, 39, 0.14) !important;
+            border-radius: 14px !important;
+            padding: 12px 16px !important;
+            box-shadow: 0 14px 34px rgba(17, 24, 39, 0.13) !important;
             margin-top: 4px !important;
+            max-width: 740px !important;
+        }
+        .st-key-features_drawer_hover div[data-testid="stVerticalBlock"],
+        .st-key-features_drawer_pinned div[data-testid="stVerticalBlock"] {
+            gap: 0.2rem !important;
         }
         .st-key-features_drawer_hover .stButton > button,
         .st-key-features_drawer_pinned .stButton > button {
@@ -117,10 +122,12 @@ def inject_custom_css() -> None:
             box-shadow: none !important;
             justify-content: flex-start !important;
             text-align: left !important;
-            padding: 0.42rem 0.65rem !important;
+            padding: 0.24rem 0.45rem !important;
+            min-height: 1.85rem !important;
+            font-size: 13px !important;
             color: #111827 !important;
             font-weight: 500 !important;
-            border-radius: 8px !important;
+            border-radius: 7px !important;
         }
         .st-key-features_drawer_hover .stButton > button > div,
         .st-key-features_drawer_pinned .stButton > button > div,
@@ -129,6 +136,7 @@ def inject_custom_css() -> None:
             width: 100% !important;
             text-align: left !important;
             justify-content: flex-start !important;
+            font-size: 13px !important;
         }
         .st-key-features_drawer_hover .stButton > button:hover,
         .st-key-features_drawer_pinned .stButton > button:hover {
@@ -153,8 +161,9 @@ def inject_custom_css() -> None:
                 display: none !important;
                 position: absolute !important;
                 top: 46px !important;
-                left: 0 !important;
-                right: 0 !important;
+                left: 14% !important;
+                right: auto !important;
+                width: min(740px, 84vw) !important;
                 z-index: 1000 !important;
             }
             .st-key-top_nav_shell:has(.st-key-top_features_btn:hover) .st-key-features_drawer_hover,

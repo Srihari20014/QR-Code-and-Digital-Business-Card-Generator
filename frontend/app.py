@@ -110,13 +110,14 @@ def _render_features_drawer(logged_in: bool, role: str) -> None:
     drawer_key = "features_drawer_pinned" if is_pinned else "features_drawer_hover"
 
     with st.container(key=drawer_key):
-        h_col, x_col = st.columns([5, 1])
-        with h_col:
-            st.markdown("##### All Platform Features")
-        with x_col:
-            if is_pinned and st.button("✕ Close", key="close_feat_menu", use_container_width=True):
-                st.session_state["show_features_menu"] = False
-                st.rerun()
+        if is_pinned:
+            h_col, x_col = st.columns([5, 1])
+            with h_col:
+                st.caption("**ALL PLATFORM FEATURES**")
+            with x_col:
+                if st.button("✕ Close", key="close_feat_menu", use_container_width=True):
+                    st.session_state["show_features_menu"] = False
+                    st.rerun()
 
         if not logged_in:
             c1, c2 = st.columns(2)
