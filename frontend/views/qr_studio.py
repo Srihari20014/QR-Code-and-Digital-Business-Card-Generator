@@ -61,9 +61,12 @@ def render_qr_studio() -> None:
                 if not my_cards:
                     st.warning("Create a business card first to link a Business Card QR.")
                 else:
-                    card_labels = {f"{c['title']} ({c['full_name']})": c["id"] for c in my_cards}
+                    card_labels = {f"{c['title']} ({c['full_name']})": c for c in my_cards}
                     chosen = st.selectbox("Select Business Card *", list(card_labels.keys()))
-                    card_id = card_labels[chosen]
+                    chosen_card = card_labels[chosen]
+                    card_id = chosen_card["id"]
+                    if chosen_card.get("status") != "published":
+                        st.warning(f"Note: '{chosen_card['title']}' is currently `{chosen_card.get('status')}`. Publish it so visitors can view it when scanning.")
             elif qr_type in {"url", "social"}:
                 destination_url = st.text_input("Destination URL *", placeholder="https://yourwebsite.com")
             elif qr_type == "vcard":
@@ -271,6 +274,30 @@ def render_qr_management() -> None:
                 if st.button("Delete", key=f"del_qr_{qr['id']}", use_container_width=True):
                     api.request("DELETE", f"/api/qr/{qr['id']}")
                     st.rerun()
+
+            if ok_png:
+                d_col1, d_col2 = st.columns(2)
+                with d_col1:
+                    st.download_button(
+                        "📥 Save Image (PNG)",
+                        data=png_b,
+                        file_name=f"{qr['slug']}.png",
+                        mime="image/png",
+                        key=f"dl_png_{qr['id']}",
+                        type="primary",
+                        use_container_width=True,
+                    )
+                with d_col2:
+                    ok_pdf_i, pdf_i = api.request("GET", f"/api/qr/{qr['id']}/download", params={"fmt": "pdf"}, raw_bytes=True)
+                    if ok_pdf_i:
+                        st.download_button(
+                            "📄 PDF",
+                            data=pdf_i,
+                            file_name=f"{qr['slug']}.pdf",
+                            mime="application/pdf",
+                            key=f"dl_pdf_{qr['id']}",
+                            use_container_width=True,
+                        )
 
             if qr["is_dynamic"]:
                 with st.expander("Update Dynamic Destination / History"):

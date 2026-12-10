@@ -53,17 +53,41 @@ def render_downloads_hub() -> None:
         "Export Hub",
     )
 
-    c1, c2 = st.columns(2, gap="large")
+    c1, c2, c3 = st.columns(3, gap="large")
     with c1:
+        st.markdown('<div class="surface-panel">', unsafe_allow_html=True)
+        st.markdown("##### Save QR Image to Phone (PNG)")
+        st.caption("Pick any QR code and save a high-resolution PNG image directly to your phone gallery or computer.")
+        ok_q, qrs = api.request("GET", "/api/qr")
+        qrs = qrs if (ok_q and isinstance(qrs, list)) else []
+        if not qrs:
+            st.info("No QR codes yet.")
+        else:
+            qr_opts = {f"{q['name']} ({q['qr_type']})": q for q in qrs}
+            sel_name = st.selectbox("Select QR Code", list(qr_opts.keys()), key="dl_hub_qr_sel")
+            sel_qr = qr_opts[sel_name]
+            ok_img, img_b = api.request("GET", f"/api/qr/{sel_qr['id']}/download", params={"fmt": "png", "size": 900}, raw_bytes=True)
+            if ok_img:
+                st.download_button(
+                    "📥 Download QR Image (PNG)",
+                    data=img_b,
+                    file_name=f"{sel_qr['slug']}.png",
+                    mime="image/png",
+                    type="primary",
+                    use_container_width=True,
+                )
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    with c2:
         st.markdown('<div class="surface-panel">', unsafe_allow_html=True)
         st.markdown("##### Printable QR Code Sheet (A4 PDF)")
         st.caption("Generates an A4 grid containing up to 18 of your active QR codes ready for printing.")
         ok_s, pdf_b = api.request("GET", "/api/qr/print-sheet", raw_bytes=True)
         if ok_s:
-            st.download_button("Download QR Print Sheet PDF", data=pdf_b, file_name="qr-print-sheet.pdf", mime="application/pdf", type="primary", use_container_width=True)
+            st.download_button("Download QR Print Sheet PDF", data=pdf_b, file_name="qr-print-sheet.pdf", mime="application/pdf", use_container_width=True)
         st.markdown("</div>", unsafe_allow_html=True)
 
-    with c2:
+    with c3:
         st.markdown('<div class="surface-panel">', unsafe_allow_html=True)
         st.markdown("##### Personal Account Data Export (JSON)")
         st.caption("Download a complete copy of your profile, business cards, QR codes, campaigns, and leads.")

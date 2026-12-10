@@ -329,7 +329,16 @@ def view_public_card_html(
     password: Optional[str] = Query(default=None),
     db: Session = Depends(get_db),
 ):
-    card = _get_published_card(db, slug)
+    raw_card = db.query(BusinessCard).filter(BusinessCard.slug == slug).first()
+    if not raw_card or raw_card.status != "published" or raw_card.visibility == "private":
+        return HTMLResponse(
+            "<html><body style='font-family:Inter,sans-serif;text-align:center;padding:60px;background:#F8FAFC;color:#111827'>"
+            "<h2>Business Card Unavailable</h2>"
+            "<p style='color:#4B5563'>This digital business card is currently a draft, private, or unpublished. Ask the card owner to publish it.</p>"
+            "</body></html>",
+            status_code=404,
+        )
+    card = raw_card
     if card.access_password_hash:
         if not password:
             return HTMLResponse(_password_gate_html(f"/c/{slug}", card.full_name), status_code=200)

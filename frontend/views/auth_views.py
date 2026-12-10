@@ -37,8 +37,6 @@ def render_auth_views() -> None:
 
     _, col_mid, _ = st.columns([0.5, 2, 0.5])
     with col_mid:
-        st.markdown('<div class="surface-panel">', unsafe_allow_html=True)
-
         if active_key == "login":
             st.subheader("Welcome back — Login")
             with st.form("login_form"):
@@ -187,5 +185,3 @@ def render_auth_views() -> None:
                         st.success(res.get("message"))
                     else:
                         st.error(res)
-
-        st.markdown("</div>", unsafe_allow_html=True)

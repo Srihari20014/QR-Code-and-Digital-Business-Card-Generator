@@ -90,15 +90,13 @@ TOOLS = [
 
 def render_landing() -> None:
     st.markdown(
-        """
-        <div class="hero-center">
-            <h1>Every tool you need for Digital Cards &amp; QR Codes, in one place</h1>
-            <p>
-                Create personalized digital business cards, launch static and dynamic QR codes,
-                capture enquiries, and track real engagement — fast, secure, and mobile-ready.
-            </p>
-        </div>
-        """,
+        "".join([
+            '<div class="hero-bg-banner">',
+            '<h1>Every tool you need for Digital Cards &amp; QR Codes, in one place</h1>',
+            '<p>Create personalized digital business cards, launch static and dynamic QR codes, ',
+            'capture enquiries, and track real engagement — fast, secure, and mobile-ready.</p>',
+            '</div>',
+        ]),
         unsafe_allow_html=True,
     )
 

@@ -1,9 +1,29 @@
-"""Clean SaaS Cobalt & Violet Studio theme with Top Navigation Bar."""
+"""Clean SaaS Cobalt & Violet Studio theme with Top Navigation Bar and Hero Background."""
+
+import base64
+from pathlib import Path
 
 import streamlit as st
 
+_ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
+
+
+@st.cache_data
+def _load_bg_data_uri() -> str:
+    img_path = _ASSETS_DIR / "home_bg.png"
+    if img_path.exists():
+        b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+        return f"data:image/png;base64,{b64}"
+    return ""
+
 
 def inject_custom_css() -> None:
+    bg_uri = _load_bg_data_uri()
+    banner_bg = (
+        f"linear-gradient(135deg, rgba(15, 23, 42, 0.84) 0%, rgba(30, 41, 59, 0.78) 55%, rgba(49, 46, 129, 0.78) 100%), url('{bg_uri}')"
+        if bg_uri
+        else "linear-gradient(135deg, #111827 0%, #1E293B 55%, #312E81 100%)"
+    )
     st.markdown(
         """
         <style>
@@ -132,17 +152,45 @@ def inject_custom_css() -> None:
 
         /* Unique Studio Header Banner */
         .studio-banner {
-            background: linear-gradient(135deg, #111827 0%, #1E293B 55%, #312E81 100%);
+            background-image: __BANNER_BG__;
+            background-size: cover;
+            background-position: center;
             color: #FFFFFF;
-            padding: 22px 28px;
+            padding: 24px 28px;
             border-radius: 18px;
             margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(17, 24, 39, 0.10);
+            box-shadow: 0 12px 32px rgba(17, 24, 39, 0.14);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
+        }
+        .hero-bg-banner {
+            background-image: __BANNER_BG__;
+            background-size: cover;
+            background-position: center;
+            color: #FFFFFF;
+            padding: 38px 28px;
+            border-radius: 22px;
+            margin: 6px auto 22px auto;
+            text-align: center;
+            box-shadow: 0 16px 38px rgba(17, 24, 39, 0.16);
+        }
+        .hero-bg-banner h1 {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #FFFFFF;
+            margin: 0 0 10px 0;
+            line-height: 1.18;
+        }
+        .hero-bg-banner p {
+            font-size: 16px;
+            color: #E2E8F0;
+            line-height: 1.55;
+            max-width: 720px;
+            margin: 0 auto;
         }
         .studio-banner h1 {
             margin: 0;
@@ -310,7 +358,7 @@ def inject_custom_css() -> None:
             border-radius: 999px;
         }
         </style>
-        """,
+        """.replace("__BANNER_BG__", banner_bg),
         unsafe_allow_html=True,
     )
 

@@ -141,18 +141,24 @@ def _render_top_navbar() -> None:
     logged_in = _is_logged_in()
     user = st.session_state.get("user", {})
     role = user.get("role", "user")
-    has_history = bool(st.session_state.get("nav_history"))
+    cur_page = _current_page()
+    show_back = bool(st.session_state.get("nav_history")) and cur_page not in {"Landing", "Auth"}
 
     if not logged_in:
-        c_brand, c_back, c_feat, c_login, c_signup = st.columns(
-            [1.6, 1.0, 1.5, 1.0, 1.1], gap="small"
-        )
+        if show_back:
+            c_brand, c_back, c_feat, c_login, c_signup = st.columns(
+                [1.6, 1.0, 1.5, 1.0, 1.1], gap="small"
+            )
+            with c_back:
+                if st.button("← Back", key="top_back", use_container_width=True):
+                    _go_back()
+        else:
+            c_brand, c_feat, c_login, c_signup = st.columns(
+                [1.8, 1.6, 1.0, 1.15], gap="small"
+            )
         with c_brand:
             if st.button("💠 QR Card", key="top_brand", use_container_width=True):
                 _go("Landing")
-        with c_back:
-            if st.button("← Back", key="top_back", disabled=not has_history, use_container_width=True):
-                _go_back()
         with c_feat:
             _render_all_features_popover(False, role)
         with c_login:
@@ -162,15 +168,20 @@ def _render_top_navbar() -> None:
             if st.button("Sign up", key="top_signup", type="primary", use_container_width=True):
                 _go("Auth", auth_tab="register")
     else:
-        c_brand, c_back, c_feat, c_ov, c_user, c_out = st.columns(
-            [1.3, 0.9, 1.3, 1.0, 2.0, 0.9], gap="small"
-        )
+        if show_back:
+            c_brand, c_back, c_feat, c_ov, c_user, c_out = st.columns(
+                [1.3, 0.9, 1.3, 1.0, 2.0, 0.9], gap="small"
+            )
+            with c_back:
+                if st.button("← Back", key="top_back_in", use_container_width=True):
+                    _go_back()
+        else:
+            c_brand, c_feat, c_ov, c_user, c_out = st.columns(
+                [1.45, 1.45, 1.1, 2.1, 0.95], gap="small"
+            )
         with c_brand:
             if st.button("💠 QR Card", key="top_brand_in", use_container_width=True):
                 _go("Overview")
-        with c_back:
-            if st.button("← Back", key="top_back_in", disabled=not has_history, use_container_width=True):
-                _go_back()
         with c_feat:
             _render_all_features_popover(True, role)
         with c_ov:
