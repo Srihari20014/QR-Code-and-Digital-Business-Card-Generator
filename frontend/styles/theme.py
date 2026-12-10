@@ -45,12 +45,13 @@ def inject_custom_css() -> None:
             border: 1px solid transparent !important;
             color: #111827 !important;
             font-weight: 600 !important;
-            font-size: 13.5px !important;
+            font-size: 13px !important;
             letter-spacing: 0.01em;
             border-radius: 10px !important;
-            padding: 0.42rem 0.65rem !important;
+            padding: 0.4rem 0.45rem !important;
             box-shadow: none !important;
             white-space: nowrap !important;
+            min-width: 0 !important;
         }
         div[data-testid="stHorizontalBlock"]:first-of-type .stButton > button:hover,
         div[data-testid="stHorizontalBlock"]:first-of-type div[data-testid="stPopover"] button:hover {
@@ -64,35 +65,44 @@ def inject_custom_css() -> None:
             color: #FFFFFF !important;
             border: none !important;
             border-radius: 10px !important;
-            padding: 0.45rem 1rem !important;
+            padding: 0.42rem 0.75rem !important;
         }
         div[data-testid="stHorizontalBlock"]:first-of-type .stButton > button[kind="primary"]:hover {
             opacity: 0.94;
             color: #FFFFFF !important;
         }
 
-        /* High-contrast user chip in navbar */
+        /* High-contrast user chip constrained cleanly inside its column */
         .nav-user-chip {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
+            max-width: 100%;
+            overflow: hidden;
             background: #FFFFFF;
             border: 1px solid #E5E7EB;
             border-radius: 999px;
-            padding: 5px 12px;
-            font-size: 12.5px;
+            padding: 4px 10px;
+            font-size: 12px;
             font-weight: 600;
             color: #111827;
+            box-sizing: border-box;
+        }
+        .nav-user-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
             white-space: nowrap;
+            min-width: 0;
         }
         .nav-role-pill {
             background: #EDE9FE;
             color: #5B21B6;
-            padding: 2px 8px;
+            padding: 2px 7px;
             border-radius: 999px;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             text-transform: uppercase;
+            flex-shrink: 0;
         }
 
         /* Unique Studio Header Banner */
@@ -282,27 +292,24 @@ def inject_custom_css() -> None:
 
 def render_banner(title: str, subtitle: str, badge_text: str = "Studio") -> None:
     st.markdown(
-        f"""
-        <div class="studio-banner">
-            <div>
-                <h1>{title}</h1>
-                <p>{subtitle}</p>
-            </div>
-            <span class="studio-pill">{badge_text}</span>
-        </div>
-        """,
+        "".join([
+            '<div class="studio-banner">',
+            f'<div><h1>{title}</h1><p>{subtitle}</p></div>',
+            f'<span class="studio-pill">{badge_text}</span>',
+            '</div>',
+        ]),
         unsafe_allow_html=True,
     )
 
 
 def render_kpi(label: str, value: str, sub: str = "", variant: str = "") -> None:
     st.markdown(
-        f"""
-        <div class="kpi-card {variant}">
-            <div class="kpi-label">{label}</div>
-            <div class="kpi-value">{value}</div>
-            <div class="kpi-sub">{sub}</div>
-        </div>
-        """,
+        "".join([
+            f'<div class="kpi-card {variant}">',
+            f'<div class="kpi-label">{label}</div>',
+            f'<div class="kpi-value">{value}</div>',
+            f'<div class="kpi-sub">{sub}</div>',
+            '</div>',
+        ]),
         unsafe_allow_html=True,
     )

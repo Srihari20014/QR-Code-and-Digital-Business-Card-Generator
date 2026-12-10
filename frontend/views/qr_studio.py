@@ -235,7 +235,7 @@ def render_qr_management() -> None:
 
     for qr in qrs:
         st.markdown('<div class="surface-panel">', unsafe_allow_html=True)
-        col_img, col_meta, col_ctrl = st.columns([0.8, 2.2, 2])
+        col_img, col_meta, col_ctrl = st.columns([0.8, 2.0, 2.2])
         with col_img:
             ok_png, png_b = api.request("GET", f"/api/qr/{qr['id']}/download", params={"fmt": "png", "size": 300}, raw_bytes=True)
             if ok_png:

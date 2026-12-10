@@ -66,7 +66,7 @@ def render_admin_portal() -> None:
                     st.caption(f"Verified: {u['is_email_verified']} · MFA: {u['mfa_enabled']} · Joined: {u['created_at'][:10]}")
                 with c2:
                     if u["id"] != user.get("id"):
-                        b1, b2, b3, b4 = st.columns(4)
+                        b1, b2 = st.columns(2)
                         with b1:
                             if st.button("Activate", key=f"adm_act_{u['id']}", use_container_width=True):
                                 api.request("PUT", f"/api/admin/users/{u['id']}/status", json={"status": "active"})
@@ -75,6 +75,7 @@ def render_admin_portal() -> None:
                             if st.button("Suspend", key=f"adm_sus_{u['id']}", use_container_width=True):
                                 api.request("PUT", f"/api/admin/users/{u['id']}/status", json={"status": "suspended", "reason": "Admin action"})
                                 st.rerun()
+                        b3, b4 = st.columns(2)
                         with b3:
                             if st.button("Deactivate", key=f"adm_dea_{u['id']}", use_container_width=True):
                                 api.request("PUT", f"/api/admin/users/{u['id']}/status", json={"status": "inactive"})
@@ -91,7 +92,7 @@ def render_admin_portal() -> None:
         if ok_c:
             for c in cards:
                 st.markdown('<div class="surface-panel">', unsafe_allow_html=True)
-                col1, col2 = st.columns([2.2, 1.8])
+                col1, col2 = st.columns([2.0, 2.1])
                 with col1:
                     flag = " 🚩 REPORTED" if c["is_reported"] else ""
                     st.markdown(f"**{c['title']}** ({c['full_name']}) · `{c['status']}`{flag}")
@@ -117,7 +118,7 @@ def render_admin_portal() -> None:
         if ok_q:
             for q in qrs:
                 st.markdown('<div class="surface-panel">', unsafe_allow_html=True)
-                col1, col2 = st.columns([2.4, 1.4])
+                col1, col2 = st.columns([2.2, 1.6])
                 with col1:
                     st.markdown(f"**{q['name']}** (`{q['qr_type']}`) · `{q['status']}` · Scans: {q['scan_count']}")
                     st.caption(f"Target: {q.get('destination_url') or q['payload_content'][:80]}")

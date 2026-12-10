@@ -44,7 +44,7 @@ def render_my_cards() -> None:
     for card in cards:
         with st.container():
             st.markdown('<div class="surface-panel">', unsafe_allow_html=True)
-            c_info, c_stats, c_actions = st.columns([2.2, 1, 2])
+            c_info, c_stats, c_actions = st.columns([2.1, 0.7, 2.2])
             with c_info:
                 badge_cls = f"badge-{card['status']}"
                 st.markdown(
@@ -124,23 +124,25 @@ def render_card_editor() -> None:
                 default_tpl_idx = i + 1
                 break
     with col_form:
-        selected_tpl = st.selectbox("Start from a Template", tpl_names, index=default_tpl_idx)
+        ckey = f"c_{editing_id or 'new'}"
+        selected_tpl = st.selectbox("Start from a Template", tpl_names, index=default_tpl_idx, key=f"tpl_{ckey}")
         tpl_obj = None
         if selected_tpl != "Custom":
             idx = tpl_names.index(selected_tpl) - 1
             tpl_obj = templates[idx]
+        dkey = f"{ckey}_{tpl_obj['id'] if tpl_obj else 'custom'}"
 
         t1, t2, t3, t4, t5 = st.tabs(["Identity & AI", "Contact Info", "Social Links", "Design Theme", "Privacy & Publish"])
 
         with t1:
-            title = st.text_input("Card Internal Title *", value=(existing["title"] if existing else "My Primary Card"))
-            full_name = st.text_input("Full Name *", value=(existing["full_name"] if existing else st.session_state.get("user", {}).get("full_name", "")))
-            designation = st.text_input("Designation / Role", value=(existing.get("designation") or "" if existing else ""))
-            company = st.text_input("Company / Organization", value=(existing.get("company") or "" if existing else ""))
+            title = st.text_input("Card Internal Title *", value=(existing["title"] if existing else "My Primary Card"), key=f"title_{ckey}")
+            full_name = st.text_input("Full Name *", value=(existing["full_name"] if existing else st.session_state.get("user", {}).get("full_name", "")), key=f"fn_{ckey}")
+            designation = st.text_input("Designation / Role", value=(existing.get("designation") or "" if existing else ""), key=f"des_{ckey}")
+            company = st.text_input("Company / Organization", value=(existing.get("company") or "" if existing else ""), key=f"cmp_{ckey}")
             bio_default = existing.get("bio") or "" if existing else ""
             if "ai_bio_draft" in st.session_state:
                 bio_default = st.session_state.pop("ai_bio_draft")
-            bio = st.text_area("Professional Biography", value=bio_default, height=100)
+            bio = st.text_area("Professional Biography", value=bio_default, height=100, key=f"bio_{ckey}")
 
             with st.expander("AI Bio & Copy Assistant (Optional)"):
                 focus_kw = st.text_input("Key skills or focus areas", placeholder="e.g. Python, Cloud Architecture, Product Strategy")
@@ -157,25 +159,25 @@ def render_card_editor() -> None:
         with t2:
             c_a, c_b = st.columns(2)
             with c_a:
-                mobile_number = st.text_input("Mobile Number", value=(existing.get("mobile_number") or "" if existing else ""))
-                whatsapp_number = st.text_input("WhatsApp Number", value=(existing.get("whatsapp_number") or "" if existing else ""))
-                email = st.text_input("Card Email", value=(existing.get("email") or "" if existing else ""))
+                mobile_number = st.text_input("Mobile Number", value=(existing.get("mobile_number") or "" if existing else ""), key=f"mob_{ckey}")
+                whatsapp_number = st.text_input("WhatsApp Number", value=(existing.get("whatsapp_number") or "" if existing else ""), key=f"wa_{ckey}")
+                email = st.text_input("Card Email", value=(existing.get("email") or "" if existing else ""), key=f"em_{ckey}")
             with c_b:
-                office_phone = st.text_input("Office Phone", value=(existing.get("office_phone") or "" if existing else ""))
-                website = st.text_input("Website URL", value=(existing.get("website") or "" if existing else ""))
-                portfolio_url = st.text_input("Portfolio URL", value=(existing.get("portfolio_url") or "" if existing else ""))
-            office_address = st.text_input("Office Address", value=(existing.get("office_address") or "" if existing else ""))
+                office_phone = st.text_input("Office Phone", value=(existing.get("office_phone") or "" if existing else ""), key=f"offp_{ckey}")
+                website = st.text_input("Website URL", value=(existing.get("website") or "" if existing else ""), key=f"web_{ckey}")
+                portfolio_url = st.text_input("Portfolio URL", value=(existing.get("portfolio_url") or "" if existing else ""), key=f"port_{ckey}")
+            office_address = st.text_input("Office Address", value=(existing.get("office_address") or "" if existing else ""), key=f"addr_{ckey}")
 
         with t3:
             st.caption("Add social media or custom URLs shown on your public card.")
             existing_links = existing.get("social_links", []) if existing else []
             link_map = {lk["platform"].lower(): lk["url"] for lk in existing_links}
-            li_url = st.text_input("LinkedIn URL", value=link_map.get("linkedin", ""))
-            gh_url = st.text_input("GitHub URL", value=link_map.get("github", ""))
-            ig_url = st.text_input("Instagram URL", value=link_map.get("instagram", ""))
-            x_url = st.text_input("X (Twitter) URL", value=link_map.get("x", ""))
-            yt_url = st.text_input("YouTube URL", value=link_map.get("youtube", ""))
-            custom_url = st.text_input("Custom Link URL", value=link_map.get("custom", ""))
+            li_url = st.text_input("LinkedIn URL", value=link_map.get("linkedin", ""), key=f"li_{ckey}")
+            gh_url = st.text_input("GitHub URL", value=link_map.get("github", ""), key=f"gh_{ckey}")
+            ig_url = st.text_input("Instagram URL", value=link_map.get("instagram", ""), key=f"ig_{ckey}")
+            x_url = st.text_input("X (Twitter) URL", value=link_map.get("x", ""), key=f"x_{ckey}")
+            yt_url = st.text_input("YouTube URL", value=link_map.get("youtube", ""), key=f"yt_{ckey}")
+            custom_url = st.text_input("Custom Link URL", value=link_map.get("custom", ""), key=f"cust_{ckey}")
 
             social_links = []
             for plat, val in [("LinkedIn", li_url), ("GitHub", gh_url), ("Instagram", ig_url), ("X", x_url), ("YouTube", yt_url), ("Custom", custom_url)]:
@@ -185,14 +187,14 @@ def render_card_editor() -> None:
         with t4:
             d1, d2 = st.columns(2)
             with d1:
-                theme_mode = st.selectbox("Theme Mode", ["light", "dark"], index=0 if (tpl_obj or existing or {}).get("theme_mode", "light") == "light" else 1)
-                bg_color = st.color_picker("Background Color", value=(tpl_obj or existing or {}).get("background_color", "#FFFFFF"))
-                accent_color = st.color_picker("Accent Color", value=(tpl_obj or existing or {}).get("accent_color", "#2563EB"))
+                theme_mode = st.selectbox("Theme Mode", ["light", "dark"], index=0 if (tpl_obj or existing or {}).get("theme_mode", "light") == "light" else 1, key=f"tm_{dkey}")
+                bg_color = st.color_picker("Background Color", value=(tpl_obj or existing or {}).get("background_color", "#FFFFFF"), key=f"bg_{dkey}")
+                accent_color = st.color_picker("Accent Color", value=(tpl_obj or existing or {}).get("accent_color", "#2563EB"), key=f"ac_{dkey}")
             with d2:
-                text_color = st.color_picker("Text Color", value=(tpl_obj or existing or {}).get("text_color", "#111827"))
-                button_color = st.color_picker("Button Color", value=(tpl_obj or existing or {}).get("button_color", "#2563EB"))
-                font_family = st.selectbox("Font Family", ["Inter", "Plus Jakarta Sans", "Space Grotesk", "Roboto"])
-            layout_style = st.selectbox("Card Layout", ["centered", "left-aligned", "split-banner", "compact-grid"])
+                text_color = st.color_picker("Text Color", value=(tpl_obj or existing or {}).get("text_color", "#111827"), key=f"tx_{dkey}")
+                button_color = st.color_picker("Button Color", value=(tpl_obj or existing or {}).get("button_color", "#2563EB"), key=f"bt_{dkey}")
+                font_family = st.selectbox("Font Family", ["Inter", "Plus Jakarta Sans", "Space Grotesk", "Roboto"], key=f"fnf_{dkey}")
+            layout_style = st.selectbox("Card Layout", ["centered", "left-aligned", "split-banner", "compact-grid"], key=f"lay_{dkey}")
 
         with t5:
             p1, p2 = st.columns(2)
@@ -281,7 +283,11 @@ def render_card_editor() -> None:
                 st.error(res_s)
 
     with col_preview:
-        st.markdown("##### Live Smartphone Preview")
+        p_head, p_ref = st.columns([2, 1])
+        with p_head:
+            st.markdown("##### Live Smartphone Preview")
+        with p_ref:
+            st.button("↻ Refresh", key="refresh_card_prev", use_container_width=True)
         preview_data = {
             "full_name": full_name,
             "designation": designation,
@@ -303,3 +309,5 @@ def render_card_editor() -> None:
             "company_logo_url": existing.get("company_logo_url") if existing else None,
         }
         render_live_card_preview(preview_data, social_links)
+        if existing:
+            st.caption(f"Public link: `{BACKEND_URL}/c/{existing['slug']}`")

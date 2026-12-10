@@ -116,13 +116,13 @@ def render_landing() -> None:
         for idx, tool in enumerate(filtered[row_start : row_start + 4]):
             with cols[idx]:
                 st.markdown(
-                    f"""
-                    <div class="tool-tile">
-                        <div class="tool-icon" style="background:{tool['bg']};color:{tool['fg']};">{tool['icon']}</div>
-                        <div class="tool-title">{tool['title']}</div>
-                        <div class="tool-desc">{tool['desc']}</div>
-                    </div>
-                    """,
+                    "".join([
+                        '<div class="tool-tile">',
+                        f'<div class="tool-icon" style="background:{tool["bg"]};color:{tool["fg"]};">{tool["icon"]}</div>',
+                        f'<div class="tool-title">{tool["title"]}</div>',
+                        f'<div class="tool-desc">{tool["desc"]}</div>',
+                        '</div>',
+                    ]),
                     unsafe_allow_html=True,
                 )
                 if st.button(f"Open {tool['title']}", key=f"tool_{tool['title']}", use_container_width=True):

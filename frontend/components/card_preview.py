@@ -66,34 +66,30 @@ def render_live_card_preview(card: Dict[str, Any], social_links: List[Dict[str, 
 
     links = social_links if social_links is not None else card.get("social_links", [])
     socials_html = "".join(
-        f'<span style="background:rgba(124,58,237,0.12);color:{accent};padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;">{esc(s.get("label") or s.get("platform") or "Link")}</span>'
+        f'<span style="background:rgba(124,58,237,0.12);color:{accent};padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;display:inline-block;">{esc(s.get("label") or s.get("platform") or "Link")}</span>'
         for s in links
     )
 
-    markup = f"""
-    <div class="phone-shell">
-      <div class="phone-notch"><div class="phone-notch-pill"></div></div>
-      <div style="background:{bg};color:{txt};font-family:'{font}',Inter,sans-serif;min-height:420px;">
-        <div style="height:82px;background:linear-gradient(135deg,{accent},#7C3AED);padding:12px 14px;display:flex;justify-content:flex-end;align-items:flex-start;">
-          {logo_html}
-        </div>
-        <div style="padding:0 18px 22px;text-align:{align};">
-          {avatar_html}
-          <div style="font-size:19px;font-weight:700;margin-top:8px;">{full_name}</div>
-          <div style="font-size:12.5px;font-weight:600;color:{accent};margin-top:2px;">{designation}</div>
-          {f'<div style="font-size:12px;opacity:.75;margin-top:2px;">{company}</div>' if company else ''}
-          <div style="font-size:12px;line-height:1.5;opacity:.88;margin:10px 0 14px;">{bio}</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:{'flex-start' if align=='left' else 'center'};margin-bottom:10px;">
-            {buttons_html}
-          </div>
-          <div style="border:1.5px solid {accent};color:{accent};border-radius:10px;padding:7px;font-size:12px;font-weight:600;text-align:center;margin-bottom:10px;">
-            Save Contact (.vcf)
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:{'flex-start' if align=='left' else 'center'};">
-            {socials_html}
-          </div>
-        </div>
-      </div>
-    </div>
-    """
-    st.markdown(markup, unsafe_allow_html=True)
+    company_block = f'<div style="font-size:12px;opacity:.75;margin-top:2px;">{company}</div>' if company else ""
+    justify = "flex-start" if align == "left" else "center"
+
+    # Build a single-line HTML string with zero leading indentation so Markdown never turns tags into code blocks
+    parts = [
+        '<div class="phone-shell">',
+        '<div class="phone-notch"><div class="phone-notch-pill"></div></div>',
+        f'<div style="background:{bg};color:{txt};font-family:\'{font}\',Inter,sans-serif;min-height:420px;">',
+        f'<div style="height:82px;background:linear-gradient(135deg,{accent},#7C3AED);padding:12px 14px;display:flex;justify-content:flex-end;align-items:flex-start;">{logo_html}</div>',
+        f'<div style="padding:0 18px 22px;text-align:{align};">',
+        avatar_html,
+        f'<div style="font-size:19px;font-weight:700;margin-top:8px;">{full_name}</div>',
+        f'<div style="font-size:12.5px;font-weight:600;color:{accent};margin-top:2px;">{designation}</div>',
+        company_block,
+        f'<div style="font-size:12px;line-height:1.5;opacity:.88;margin:10px 0 14px;">{bio}</div>',
+        f'<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:{justify};margin-bottom:10px;">{buttons_html}</div>',
+        f'<div style="border:1.5px solid {accent};color:{accent};border-radius:10px;padding:7px;font-size:12px;font-weight:600;text-align:center;margin-bottom:10px;">Save Contact (.vcf)</div>',
+        f'<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:{justify};">{socials_html}</div>',
+        '</div>',
+        '</div>',
+        '</div>',
+    ]
+    st.markdown("".join(parts), unsafe_allow_html=True)

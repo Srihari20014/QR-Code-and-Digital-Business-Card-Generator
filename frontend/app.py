@@ -61,16 +61,16 @@ def _render_top_navbar() -> None:
 
     if not logged_in:
         c_brand, c_home, c_cards, c_qr, c_pub, c_login, c_signup = st.columns(
-            [1.9, 0.85, 1.1, 1.25, 1.25, 0.85, 1.05], gap="small"
+            [1.45, 0.85, 0.95, 1.15, 1.2, 0.85, 1.05], gap="small"
         )
         with c_brand:
-            if st.button("💠 QR Card Studio", key="top_brand", use_container_width=True):
+            if st.button("💠 QR Card", key="top_brand", use_container_width=True):
                 _go("Landing")
         with c_home:
-            if st.button("HOME", key="top_home", use_container_width=True):
+            if st.button("Home", key="top_home", use_container_width=True):
                 _go("Landing")
         with c_cards:
-            with st.popover("CARDS", use_container_width=True):
+            with st.popover("Cards", use_container_width=True):
                 col1, col2 = st.columns(2)
                 with col1:
                     st.caption("DIGITAL CARDS")
@@ -83,14 +83,14 @@ def _render_top_navbar() -> None:
                     if st.button("Public Card Viewer", key="pub_view", use_container_width=True):
                         _go("Public Card")
         with c_qr:
-            with st.popover("QR STUDIO", use_container_width=True):
+            with st.popover("QR Studio", use_container_width=True):
                 st.caption("STATIC & DYNAMIC QR")
                 if st.button("Open QR Code Studio", key="pub_qr_s", use_container_width=True):
                     _go("Auth", auth_tab="register")
                 if st.button("Analytics & Campaigns", key="pub_an_c", use_container_width=True):
                     _go("Auth", auth_tab="login")
         with c_pub:
-            if st.button("PUBLIC CARD", key="top_pub_btn", use_container_width=True):
+            if st.button("Public Card", key="top_pub_btn", use_container_width=True):
                 _go("Public Card")
         with c_login:
             if st.button("Login", key="top_login", use_container_width=True):
@@ -100,16 +100,16 @@ def _render_top_navbar() -> None:
                 _go("Auth", auth_tab="register")
     else:
         c_brand, c_ov, c_cards, c_qr, c_growth, c_acc, c_user, c_out = st.columns(
-            [1.65, 0.9, 1.0, 1.15, 1.45, 1.3, 1.7, 0.85], gap="small"
+            [1.2, 0.9, 0.85, 1.05, 1.05, 1.0, 1.8, 0.85], gap="small"
         )
         with c_brand:
-            if st.button("💠 QR Card Studio", key="top_brand_in", use_container_width=True):
+            if st.button("💠 QR Card", key="top_brand_in", use_container_width=True):
                 _go("Overview")
         with c_ov:
-            if st.button("OVERVIEW", key="top_ov", use_container_width=True):
+            if st.button("Overview", key="top_ov", use_container_width=True):
                 _go("Overview")
         with c_cards:
-            with st.popover("CARDS", use_container_width=True):
+            with st.popover("Cards", use_container_width=True):
                 col1, col2 = st.columns(2)
                 with col1:
                     st.caption("MANAGE CARDS")
@@ -124,7 +124,7 @@ def _render_top_navbar() -> None:
                     if st.button("Public Card Viewer", key="m_pub_card", use_container_width=True):
                         _go("Public Card")
         with c_qr:
-            with st.popover("QR STUDIO", use_container_width=True):
+            with st.popover("QR Studio", use_container_width=True):
                 col1, col2 = st.columns(2)
                 with col1:
                     st.caption("GENERATE")
@@ -137,8 +137,8 @@ def _render_top_navbar() -> None:
                     if st.button("Downloads & Sheets", key="m_dl", use_container_width=True):
                         _go("Downloads")
         with c_growth:
-            with st.popover("ANALYTICS & LEADS", use_container_width=True):
-                st.caption("ENGAGEMENT")
+            with st.popover("Analytics", use_container_width=True):
+                st.caption("ENGAGEMENT & GROWTH")
                 if st.button("Analytics Dashboard", key="m_analytics", use_container_width=True):
                     _go("Analytics")
                 if st.button("Campaign Management", key="m_camps", use_container_width=True):
@@ -146,7 +146,7 @@ def _render_top_navbar() -> None:
                 if st.button("Contact Enquiries", key="m_leads", use_container_width=True):
                     _go("Contact Enquiries")
         with c_acc:
-            acc_label = "ADMIN & SETTINGS" if role in {"admin", "super_admin"} else "SETTINGS"
+            acc_label = "Admin" if role in {"admin", "super_admin"} else "Settings"
             with st.popover(acc_label, use_container_width=True):
                 st.caption("ACCOUNT")
                 if st.button("Profile Settings", key="m_prof", use_container_width=True):
@@ -159,11 +159,12 @@ def _render_top_navbar() -> None:
                     if st.button("Admin Portal", key="m_admin", type="primary", use_container_width=True):
                         _go("Admin Portal")
         with c_user:
-            safe_name = html.escape(user.get("full_name", "User"))
+            first_name = (user.get("full_name") or "User").strip().split()[0]
+            safe_name = html.escape(first_name)
             safe_role = html.escape(role.replace("_", " "))
             st.markdown(
-                f"<div style='display:flex;justify-content:flex-end;align-items:center;height:38px;'>"
-                f"<span class='nav-user-chip'>{safe_name} <span class='nav-role-pill'>{safe_role}</span></span>"
+                f"<div style='display:flex;justify-content:flex-end;align-items:center;height:38px;width:100%;overflow:hidden;'>"
+                f"<span class='nav-user-chip' title='{html.escape(user.get('full_name', ''))}'><span class='nav-user-name'>{safe_name}</span><span class='nav-role-pill'>{safe_role}</span></span>"
                 f"</div>",
                 unsafe_allow_html=True,
             )
