@@ -60,7 +60,9 @@ class Settings(BaseSettings):
     def normalized_database_url(self) -> str:
         url = self.DATABASE_URL.strip()
         if url.startswith("postgres://"):
-            return "postgresql://" + url[len("postgres://") :]
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
         return url
 
 
