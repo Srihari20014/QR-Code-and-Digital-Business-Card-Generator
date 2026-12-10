@@ -20,9 +20,14 @@ def _load_bg_data_uri() -> str:
 def inject_custom_css() -> None:
     bg_uri = _load_bg_data_uri()
     banner_bg = (
-        f"linear-gradient(135deg, rgba(15, 23, 42, 0.84) 0%, rgba(30, 41, 59, 0.78) 55%, rgba(49, 46, 129, 0.78) 100%), url('{bg_uri}')"
+        f"linear-gradient(90deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.45) 55%, rgba(30, 27, 75, 0.25) 100%), url('{bg_uri}')"
         if bg_uri
         else "linear-gradient(135deg, #111827 0%, #1E293B 55%, #312E81 100%)"
+    )
+    app_bg = (
+        f"linear-gradient(180deg, rgba(248, 250, 252, 0.90) 0%, rgba(241, 245, 249, 0.94) 100%), url('{bg_uri}')"
+        if bg_uri
+        else "#F8FAFC"
     )
     st.markdown(
         """
@@ -31,7 +36,10 @@ def inject_custom_css() -> None:
 
         html, body, [class*="css"], .stApp {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #F8FAFC;
+            background: __APP_BG__;
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
             color: #111827;
         }
 
@@ -321,7 +329,7 @@ def inject_custom_css() -> None:
         .badge-blue { background: #DBEAFE; color: #1E40AF; }
         .badge-purple { background: #EDE9FE; color: #5B21B6; }
 
-        /* Primary buttons */
+        /* Primary & Secondary buttons */
         .stButton > button[kind="primary"] {
             background: linear-gradient(135deg, #2563EB, #7C3AED) !important;
             border: none !important;
@@ -329,9 +337,18 @@ def inject_custom_css() -> None:
             border-radius: 10px !important;
             font-weight: 600 !important;
         }
-        .stButton > button {
+        .stButton > button:not([kind="primary"]) {
+            background-color: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
+            color: #111827 !important;
             border-radius: 10px !important;
             font-weight: 500 !important;
+            box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05) !important;
+        }
+        .stButton > button:not([kind="primary"]):hover {
+            border-color: #2563EB !important;
+            color: #2563EB !important;
+            background-color: #F8FAFC !important;
         }
 
         /* Phone Mockup Frame for Live Card Preview */
@@ -358,7 +375,7 @@ def inject_custom_css() -> None:
             border-radius: 999px;
         }
         </style>
-        """.replace("__BANNER_BG__", banner_bg),
+        """.replace("__BANNER_BG__", banner_bg).replace("__APP_BG__", app_bg),
         unsafe_allow_html=True,
     )
 

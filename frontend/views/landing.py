@@ -88,13 +88,27 @@ TOOLS = [
 ]
 
 
+def _goto_from_home(page_name: str, auth_tab: str | None = None) -> None:
+    hist = list(st.session_state.get("nav_history", []))
+    if not hist or hist[-1] != "Landing":
+        hist.append("Landing")
+        st.session_state["nav_history"] = hist[-20:]
+    if auth_tab:
+        st.session_state["auth_tab"] = auth_tab
+    st.session_state["show_features_menu"] = False
+    st.session_state["nav_page"] = page_name
+    st.query_params["page"] = page_name
+    st.rerun()
+
+
 def render_landing() -> None:
     st.markdown(
         "".join([
             '<div class="hero-bg-banner">',
-            '<h1>Every tool you need for Digital Cards &amp; QR Codes, in one place</h1>',
-            '<p>Create personalized digital business cards, launch static and dynamic QR codes, ',
-            'capture enquiries, and track real engagement — fast, secure, and mobile-ready.</p>',
+            '<h1>QR Code &amp; Digital Business Card Generator</h1>',
+            '<p>Share your professional identity in a single scan. Design mobile-ready digital business cards, ',
+            'create static &amp; trackable dynamic QR codes, manage marketing campaigns, capture visitor enquiries, ',
+            'and inspect real-time scan analytics — all in one unified workspace.</p>',
             '</div>',
         ]),
         unsafe_allow_html=True,
@@ -125,41 +139,47 @@ def render_landing() -> None:
                 )
                 if st.button(f"Open {tool['title']}", key=f"tool_{tool['title']}", use_container_width=True):
                     if tool["auth_req"] and not st.session_state.get("access_token"):
-                        st.session_state["auth_tab"] = "register"
-                        st.session_state["nav_page"] = "Auth"
+                        _goto_from_home("Auth", auth_tab="register")
                     else:
-                        st.session_state["nav_page"] = tool["page"]
-                    st.rerun()
+                        _goto_from_home(tool["page"])
 
     st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
 
     col_lookup, col_preview = st.columns([1.25, 1], gap="large")
     with col_lookup:
-        st.markdown('<div class="surface-panel">', unsafe_allow_html=True)
-        st.subheader("Get Started or View a Public Card")
-        st.write(
-            "Sign up for a free studio account to publish digital business cards and track dynamic QR scans, "
-            "or look up any published card instantly below."
-        )
-        b1, b2 = st.columns(2)
-        with b1:
-            if st.button("Sign up Free", type="primary", use_container_width=True):
-                st.session_state["auth_tab"] = "register"
-                st.session_state["nav_page"] = "Auth"
-                st.rerun()
-        with b2:
-            if st.button("Login to Studio", use_container_width=True):
-                st.session_state["auth_tab"] = "login"
-                st.session_state["nav_page"] = "Auth"
-                st.rerun()
+        if st.session_state.get("access_token"):
+            st.subheader("Jump Back Into Your Workspace")
+            st.write(
+                "You are signed in. Open your Overview dashboard to check real-time scan metrics, "
+                "manage business cards, or look up any published card below."
+            )
+            b1, b2 = st.columns(2)
+            with b1:
+                if st.button("Open Overview Dashboard", type="primary", use_container_width=True):
+                    _goto_from_home("Overview")
+            with b2:
+                if st.button("+ Create Business Card", use_container_width=True):
+                    st.session_state["editing_card_id"] = None
+                    _goto_from_home("Create New Card")
+        else:
+            st.subheader("Get Started or View a Public Card")
+            st.write(
+                "Sign up for a free studio account to publish digital business cards and track dynamic QR scans, "
+                "or look up any published card instantly below."
+            )
+            b1, b2 = st.columns(2)
+            with b1:
+                if st.button("Sign up Free", type="primary", use_container_width=True):
+                    _goto_from_home("Auth", auth_tab="register")
+            with b2:
+                if st.button("Login to Studio", use_container_width=True):
+                    _goto_from_home("Auth", auth_tab="login")
 
         st.divider()
         slug = st.text_input("Open Published Card by Slug", placeholder="Enter public card slug")
         if st.button("View Public Card") and slug.strip():
             st.session_state["public_slug"] = slug.strip()
-            st.session_state["nav_page"] = "Public Card"
-            st.rerun()
-        st.markdown("</div>", unsafe_allow_html=True)
+            _goto_from_home("Public Card")
 
     with col_preview:
         sample_card = {

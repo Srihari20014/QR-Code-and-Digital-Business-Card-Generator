@@ -67,7 +67,9 @@ def render_auth_views() -> None:
                     st.session_state["refresh_token"] = res["refresh_token"]
                     st.session_state["user"] = res["user"]
                     user_role = res["user"].get("role", "user")
-                    st.session_state["nav_page"] = "Admin Portal" if user_role in {"admin", "super_admin"} else "Overview"
+                    target_page = "Admin Portal" if user_role in {"admin", "super_admin"} else "Overview"
+                    st.session_state["nav_page"] = target_page
+                    st.query_params["page"] = target_page
                     st.success("Signed in successfully!")
                     st.rerun()
 
