@@ -6,7 +6,20 @@ from typing import Any, Dict, Optional
 import httpx
 import streamlit as st
 
-BACKEND_URL = os.getenv("BACKEND_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+def _resolve_backend_url() -> str:
+    env_url = os.getenv("BACKEND_BASE_URL")
+    if env_url:
+        return env_url.rstrip("/")
+    try:
+        secret_url = st.secrets.get("BACKEND_BASE_URL")
+        if secret_url:
+            return str(secret_url).rstrip("/")
+    except Exception:
+        pass
+    return "http://127.0.0.1:8000"
+
+
+BACKEND_URL = _resolve_backend_url()
 
 
 class APIClient:
