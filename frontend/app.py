@@ -122,15 +122,11 @@ def _render_features_drawer(logged_in: bool, role: str) -> None:
         if not logged_in:
             c1, c2 = st.columns(2)
             with c1:
-                st.caption("PUBLIC & ACCOUNT")
+                st.caption("PUBLIC ACCESS")
                 if st.button("Home / Platform Overview", key="feat_home", use_container_width=True):
                     _go("Landing")
                 if st.button("Public Card Viewer", key="feat_pub", use_container_width=True):
                     _go("Public Card")
-                if st.button("Login", key="feat_login", use_container_width=True):
-                    _go("Auth", auth_tab="login")
-                if st.button("Sign up", key="feat_signup", use_container_width=True):
-                    _go("Auth", auth_tab="register")
             with c2:
                 st.caption("STUDIO FEATURES (SIGN IN REQUIRED)")
                 if st.button("Create Digital Business Card", key="feat_mk_card", use_container_width=True):
