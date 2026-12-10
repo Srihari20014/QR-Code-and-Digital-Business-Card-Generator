@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     BACKEND_BASE_URL: str = "http://127.0.0.1:8000"
     FRONTEND_BASE_URL: str = "http://localhost:8501"
     CORS_ORIGINS: str = "http://localhost:8501,http://127.0.0.1:8501"
+    RENDER_EXTERNAL_URL: str = ""
 
     # Supports MySQL (mysql+pymysql://...) in production and SQLite for quick local runs
     DATABASE_URL: str = f"sqlite:///{(ROOT_DIR / 'qr_card_dev.db').as_posix()}"
@@ -51,6 +52,13 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def effective_backend_url(self) -> str:
+        url = self.BACKEND_BASE_URL.strip().rstrip("/")
+        if ("127.0.0.1" in url or "localhost" in url) and self.RENDER_EXTERNAL_URL.strip():
+            return self.RENDER_EXTERNAL_URL.strip().rstrip("/")
+        return url
 
     @property
     def cors_origin_list(self) -> List[str]:

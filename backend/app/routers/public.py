@@ -75,7 +75,7 @@ def _resolve_dynamic_qr(db: Session, qr: QRCode, request: Request, password: Opt
     if qr.card_id and qr.qr_type == "business_card":
         card = db.query(BusinessCard).filter(BusinessCard.id == qr.card_id).first()
         if card:
-            target = f"{settings.BACKEND_BASE_URL.rstrip('/')}/c/{card.slug}"
+            target = f"{settings.effective_backend_url}/c/{card.slug}"
 
     if not target or not is_safe_redirect_url(target):
         raise HTTPException(status_code=400, detail="QR destination is invalid or unsafe.")

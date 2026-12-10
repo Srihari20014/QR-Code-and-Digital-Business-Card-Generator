@@ -72,6 +72,31 @@ def inject_custom_css() -> None:
             color: #FFFFFF !important;
         }
 
+        /* Keep top navbar compact & horizontal even on mobile screens */
+        @media (max-width: 768px) {
+            .block-container {
+                padding-top: 0.7rem !important;
+                padding-left: 0.85rem !important;
+                padding-right: 0.85rem !important;
+            }
+            div[data-testid="stHorizontalBlock"]:first-of-type {
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                gap: 6px !important;
+            }
+            div[data-testid="stHorizontalBlock"]:first-of-type > div[data-testid="stColumn"] {
+                width: auto !important;
+                min-width: 0 !important;
+                flex: 1 1 auto !important;
+            }
+            div[data-testid="stHorizontalBlock"]:first-of-type .stButton > button,
+            div[data-testid="stHorizontalBlock"]:first-of-type div[data-testid="stPopover"] button {
+                font-size: 12.5px !important;
+                padding: 0.36rem 0.55rem !important;
+            }
+        }
+
         /* High-contrast user chip constrained cleanly inside its column */
         .nav-user-chip {
             display: inline-flex;

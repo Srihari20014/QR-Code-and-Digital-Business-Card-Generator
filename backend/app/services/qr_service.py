@@ -49,7 +49,7 @@ def _qr_to_out(qr: QRCode) -> QRCodeOut:
     out = QRCodeOut.model_validate(qr)
     out.has_password = bool(qr.access_password_hash)
     if qr.is_dynamic:
-        out.encoded_value = f"{settings.BACKEND_BASE_URL.rstrip('/')}/r/{qr.slug}"
+        out.encoded_value = f"{settings.effective_backend_url}/r/{qr.slug}"
     else:
         out.encoded_value = qr.payload_content
     return out
@@ -75,7 +75,7 @@ def build_qr_payload(
         card = db.query(BusinessCard).filter(BusinessCard.id == card_id).first()
         if not card or (card.user_id != user.id and user.role not in {"admin", "super_admin"}):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Business card not found.")
-        target = f"{settings.BACKEND_BASE_URL.rstrip('/')}/c/{card.slug}"
+        target = f"{settings.effective_backend_url}/c/{card.slug}"
         return target, target
 
     if qr_type == "vcard":
@@ -268,7 +268,7 @@ def update_qr_code(db: Session, qr: QRCode, user: User, payload: QRUpdateRequest
             raise HTTPException(status_code=404, detail="Linked business card not found.")
         qr.card_id = card.id
         if qr.is_dynamic:
-            new_dest = f"{settings.BACKEND_BASE_URL.rstrip('/')}/c/{card.slug}"
+            new_dest = f"{settings.effective_backend_url}/c/{card.slug}"
 
     if payload.destination_url is not None:
         if not qr.is_dynamic:
@@ -334,7 +334,7 @@ def render_qr_png(qr: QRCode, size_px: int = 600) -> bytes:
     """Render a scannable, styled PNG QR image with optional center logo and Scan Me frame."""
     settings = get_settings()
     data = (
-        f"{settings.BACKEND_BASE_URL.rstrip('/')}/r/{qr.slug}"
+        f"{settings.effective_backend_url}/r/{qr.slug}"
         if qr.is_dynamic
         else qr.payload_content
     )
@@ -424,7 +424,7 @@ def render_qr_svg(qr: QRCode) -> bytes:
     """Render a crisp vector SVG QR code."""
     settings = get_settings()
     data = (
-        f"{settings.BACKEND_BASE_URL.rstrip('/')}/r/{qr.slug}"
+        f"{settings.effective_backend_url}/r/{qr.slug}"
         if qr.is_dynamic
         else qr.payload_content
     )
